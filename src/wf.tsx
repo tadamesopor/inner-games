@@ -22,8 +22,8 @@ type CtxT = {
   ann: boolean
   /** footer option A (the hand, on ink) or B (the team photo, on orange), switchable in the prototype bar */
   footer: 'hand' | 'foto'
-  /** homepage hero: the new orange one, or the round 3 one (text left, photo right), switchable in the ⚙ bar */
-  hero: 'nieuw' | 'oud'
+  /** homepage hero, switchable in the ⚙ bar and with ?hero= (see HEROES) */
+  hero: Hero
   sel: string
   /** the cart like WooCommerce: product slug -> quantity */
   cart: Cart
@@ -34,6 +34,12 @@ type CtxT = {
   openCart: () => void
 }
 
+// the hero lab: three heroes to switch between, so Damian and Ariën can pick one on the real site.
+// tafel: the orange table hero of round 7 (the test uses this one), foto: one big photo behind the text,
+// split: two halves, team and klas. oud: the round 3 hero, text left and the photo in its own box
+export const HEROES = ['tafel', 'foto', 'split', 'oud'] as const
+export type Hero = (typeof HEROES)[number]
+
 export type Cart = Record<string, number>
 export const cartCount = (c: Cart) => Object.values(c).reduce((t, n) => t + n, 0)
 
@@ -42,7 +48,7 @@ export function logEvent(type: string, detail = '') {
   window.dispatchEvent(new CustomEvent('ig:event', { detail: { type, detail } }))
 }
 
-export const Ctx = createContext<CtxT>({ ann: false, footer: 'hand', hero: 'nieuw', sel: '', cart: {}, go: () => {}, addToCart: () => {}, setQty: () => {}, openCart: () => {} })
+export const Ctx = createContext<CtxT>({ ann: false, footer: 'hand', hero: 'tafel', sel: '', cart: {}, go: () => {}, addToCart: () => {}, setQty: () => {}, openCart: () => {} })
 
 // every card is .ig-card (src/motion/cards.css): white, a line and an offset shadow in a darker tint of the
 // section it sits on. a card that's a link gets the hand on hover; .ig-card--still for cards that aren't

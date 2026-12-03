@@ -214,8 +214,9 @@ export function Home() {
   ]
   return (
     <>
-      <Header active="home" tone={hero === 'nieuw' ? 'hero' : 'cream'} />
-      {hero === 'nieuw' && <HeroNew />}
+      <Header active="home" tone={hero === 'oud' ? 'cream' : 'hero'} />
+      {/* the hero lab (wf.tsx HEROES). foto and split come in their own commits, until then they show the table */}
+      {hero !== 'oud' && <HeroNew />}
       {/* option B (round 3): text on cream, the photo in its own box */}
       {hero === 'oud' && (
       <Section id="A" label="hero" className="bg-ig-cream" note="tekst op crème · foto in een eigen kader rechts">
