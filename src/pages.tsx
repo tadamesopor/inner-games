@@ -868,6 +868,9 @@ export function Contact() {
                   <option>anders</option>
                 </select>
               </label>
+              {/* round 7: some testers wanted a call after the form. the same promise as on Ariën's card.
+                  TODO Ariën: check the response time */}
+              <p className="text-body">Ariën belt of mailt je binnen 2 werkdagen.</p>
               <Btn split type="submit" variant="dark">verstuur</Btn>
               </div>
             </form>
