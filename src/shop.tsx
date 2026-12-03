@@ -198,9 +198,34 @@ export function playE5(go: (p: PageId, id?: string) => void) {
 }
 
 function FullGame() {
-  const { go } = useContext(Ctx)
+  const { go, cart, addToCart, openCart } = useContext(Ctx)
   const ref = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
+  const e5 = GAMES.find((g) => g.slug === E5_SLUG)!
+
+  // the next step under the game (round 7: 5 of 6 players would do "niets" afterwards). after the first
+  // element, at the end and when the demo closes, it scrolls into view (only when it's out of view) and
+  // lights up once. the key restarts the pulse
+  const strip = useRef<HTMLDivElement>(null)
+  const [pulse, setPulse] = useState(0)
+  const noElementYet = useRef(true)
+  const nudge = () =>
+    setTimeout(() => {
+      const el = strip.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      setPulse((n) => n + 1)
+    }, 60)
+  const buy = () => {
+    logEvent('e5:cta', 'koop')
+    if (!cart[E5_SLUG]) addToCart(E5_SLUG, 1)
+    openCart()
+  }
+  const book = () => {
+    logEvent('e5:cta', 'workshop')
+    go('workshop', 'ontdek-jouw-drijfveren')
+  }
 
   const start = () => {
     setOpen(true)
@@ -236,6 +261,10 @@ function FullGame() {
         return
       }
       logEvent(e.data.type, e.data.detail)
+      if (e.data.type === 'e5:finished' || (e.data.type === 'e5:element-done' && noElementYet.current)) {
+        noElementYet.current = false
+        nudge()
+      }
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)
@@ -249,7 +278,7 @@ function FullGame() {
             <H2>speel de demo</H2>
             <p className="mt-4 max-w-xl text-lead">Kies per element de kaart die bij je past. Speel één element of alle vijf. Er is geen goed of fout.</p>
           </div>
-          {open && <Btn variant="ghost" onClick={() => setOpen(false)}>sluit de demo</Btn>}
+          {open && <Btn variant="ghost" onClick={() => { setOpen(false); nudge() }}>sluit de demo</Btn>}
         </div>
         {open ? (
           // one screen high under the menu, so the whole game is in view without scrolling or full screen
@@ -274,6 +303,14 @@ function FullGame() {
             <Btn split variant="light" onClick={start}>speel de demo</Btn>
           </div>
         )}
+        {/* always there, also in the test: it's part of the site */}
+        <div key={pulse} ref={strip} className={`mt-6 flex flex-wrap items-center justify-between gap-4 rounded-box bg-white p-5 @3xl:px-8 ${pulse ? 'ig-nudge' : ''}`}>
+          <p className="text-lead font-bold">Zelf spelen met je groep?</p>
+          <div className="flex w-full flex-wrap gap-3 @3xl:w-auto">
+            <Btn split variant="dark" onClick={buy}>koop het spel · {e5.price}</Btn>
+            <Btn variant="ghost" onClick={book}>boek de workshop</Btn>
+          </div>
+        </div>
       </div>
     </Section>
   )

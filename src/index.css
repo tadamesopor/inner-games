@@ -68,6 +68,26 @@ body {
   }
 }
 
+/* the "zelf spelen met je groep?" strip under the game lights up once after an element, at the end, or
+   when the demo closes (round 7: after playing, nobody saw a next step). no pulse with reduced motion */
+@keyframes igNudge {
+  0%,
+  35% {
+    background-color: var(--color-ig-yellow);
+  }
+  100% {
+    background-color: #fff;
+  }
+}
+.ig-nudge {
+  animation: igNudge 1.6s ease-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ig-nudge {
+    animation: none;
+  }
+}
+
 h1,
 h2,
 h3 {
