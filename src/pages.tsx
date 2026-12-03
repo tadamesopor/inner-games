@@ -204,7 +204,7 @@ export function Home() {
   const audCards: { key: Aud; text: string; cta: string; photo: string; act: () => void }[] = [
     { key: 'onderwijs', text: 'Spellen en lessen voor in de klas.', cta: 'workshops voor onderwijs', photo: WORKSHOPS[7].photo, act: () => go('workshops', 'onderwijs') },
     { key: 'organisaties', text: 'Workshops die je team dichter bij elkaar brengen.', cta: 'workshops voor organisaties', photo: WORKSHOPS[0].photo, act: () => go('workshops', 'organisaties') },
-    { key: 'trainers', text: 'Leer zelf spel-workshops geven.', cta: 'train-de-trainer', photo: WORKSHOPS[5].photo, act: () => go('trainer') },
+    { key: 'trainers', text: 'Leer zelf werken met onze spellen en workshops geven.', cta: 'train-de-trainer', photo: WORKSHOPS[5].photo, act: () => go('trainer') },
   ]
   return (
     <>
@@ -695,7 +695,8 @@ export function Trainer() {
         title="train-de-trainer"
         // one line: never break after the hyphens
         titleClass="whitespace-nowrap"
-        sub="Leer spel-workshops geven. Van zelf spelen tot zelf begeleiden."
+        // round 7: the trainer in the test didn't open this page, so the subtitle says what you learn
+        sub="Leer zelf werken met onze spellen: van zelf spelen tot zelf workshops geven."
         // a group at work, not the team photo again. TODO Ariën: a photo of a train-de-trainer day
         photo={BRIGHT.trainer}
         alt={ALT[BRIGHT.trainer]}
