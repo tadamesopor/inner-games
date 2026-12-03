@@ -1,15 +1,16 @@
 import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { initBoxscene, initHeroTable, initHeroWaves, initSpeelpad } from './motion'
 import { ALT, AUD_LABEL, AUDS, BRIGHT, CLIENTS, GAMES, LOCATION, PHOTOS, PROJECTS, QUOTE, WORKSHOPS, type Aud, type Workshop as WS } from './data'
-import { MEMBERS } from './team'
+import { MEMBERS, PILLARS } from './team'
 import { playE5 } from './shop'
 import { AudIcon, chip, LEGAL, Todo, Btn, ClientStrip, ContactCta, Ctx, H1, H2, Header, PageHero, Photo, Section, SHOW_PLACEHOLDERS, Tag, btnLink, useMotion } from './wf'
 
 // TODO Ariën: check the hero title and subtitle (draft from the midterm: say what InnerGames does).
-// the workshops in data.ts take 1,5 to 4 uur (energiek team is 3 sessions of 4 uur), not "2 tot 3 uur"
+// the workshops in data.ts take 1,5 to 4 uur (energiek team is 3 sessions of 4 uur), not "2 tot 3 uur".
+// round 7: 3 of 8 testers missed what InnerGames is, so the subtitle says "spellen" and "workshops" in plain words
 const HERO = {
   title: 'workshops met spellen voor teams en klassen',
-  sub: 'Samen spelen, praten en ontdekken wat er in je groep speelt. De meeste workshops duren 1,5 tot 4 uur, bij jullie op locatie of in Eindhoven.',
+  sub: 'InnerGames maakt spellen en geeft workshops waarin je groep samen speelt, praat en ontdekt wat er speelt. Meestal 1,5 tot 4 uur, bij jullie op locatie of in Eindhoven.',
 }
 
 // TODO Ariën: is this his own number and address, or the general InnerGames ones? (now the ones from innergames.nl)
@@ -221,6 +222,32 @@ export function Home() {
       <ProofStrip />
 
       <Speelpad>
+      {/* round 7: why InnerGames exists, right under the logos. testers missed it, the old site had it.
+          the same look as "zo werkt het", the three cards are the pillars of the team page */}
+      <Section id="W" label="waarom InnerGames" stop note="waarom · drie pijlers van de teampagina">
+        <div className="grid gap-10 @4xl:grid-cols-[1fr_2fr]">
+          <div>
+            <H2>waarom InnerGames</H2>
+            {/* TODO Ariën: check the "waarom InnerGames" text */}
+            <p className="mt-4 max-w-md text-lead leading-snug">
+              Een spel haalt de rem eraf. Wie speelt, laat zien hoe hij of zij echt in elkaar zit. Daarom maken we spellen en workshops waarin je speelt, terugkijkt en beweegt. Zo leren teams, klassen en trainers iets over zichzelf en over elkaar.
+            </p>
+            <p className="mt-4 text-lead font-semibold">inner growth for outer change.</p>
+            <Btn variant="ghost" className="mt-7 normal-case!" onClick={() => go('team')}>ontmoet Ariën en het team →</Btn>
+          </div>
+          <ul className="grid gap-5 self-start @3xl:grid-cols-3">
+            {PILLARS.map(([t, d]) => (
+              <li key={t} className="ig-card ig-card--still ig-card--text">
+                <div className="ig-card__body">
+                  <h3 className="ig-card__title">{t}</h3>
+                  <p className="ig-card__text mt-2">{d}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
       <Section id="B" label="drie doelgroepen" stop note="onderwijs · organisaties · trainers">
         <H2 className="max-w-2xl">waar kom jij voor?</H2>
         <div className="ig-grid mt-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))' }}>

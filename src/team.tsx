@@ -59,7 +59,8 @@ export const MEMBERS: Member[] = [
 
 const FILTERS = ['iedereen', 'spelontwikkelaars', 'trainers', 'workshops en opleidingen']
 
-const PILLARS = [
+// also on the homepage ("waarom InnerGames"), so the text lives in one place
+export const PILLARS = [
   ['spelen', 'Een spel haalt de rem eraf. Wie speelt, laat zien hoe hij of zij echt in elkaar zit.'],
   ['reflecteren', 'Na het spel kijken we terug: wat gebeurde er, en wat zegt dat over jou en over ons?'],
   ['bewegen', 'We werken lichaamsgericht. Voelen en bewegen brengen vaak sneller inzicht dan praten alleen.'],
