@@ -1,7 +1,8 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { ALT, AUD_LABEL, AUDS, BRIGHT, GAMES, PHOTOS, PREVIEW_SLUG, STEPS, WORKSHOPS, type Aud, type Game as G } from './data'
-import { Btn, btnLink, chip, ContactCta, Ctx, H1, H2, Header, logEvent, PageHero, Photo, Section, SHOW_PLACEHOLDERS, Tag, useMotion, type PageId } from './wf'
+import { Btn, btnLink, CardLink, chip, ContactCta, Ctx, H1, H2, Header, logEvent, PageHero, Photo, Section, SHOW_PLACEHOLDERS, Tag, useMotion, type PageId } from './wf'
 import { initBoxscene } from './motion'
+import { SplitBtn } from './motionui'
 
 /** the number in a price like "€ 152" or "€ 16,35 incl. verzending", for the subtotal */
 export function priceOf(g: G): number | null {
@@ -11,7 +12,7 @@ export function priceOf(g: G): number | null {
 const euro = (n: number) => '€ ' + n.toLocaleString('nl-NL', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })
 
 function GameCard({ g }: { g: G }) {
-  const { go, addToCart } = useContext(Ctx)
+  const { addToCart } = useContext(Ctx)
   // a short "toegevoegd" on the button; you can always add another one
   const [added, setAdded] = useState(false)
   useEffect(() => {
@@ -20,7 +21,8 @@ function GameCard({ g }: { g: G }) {
     return () => clearTimeout(t)
   }, [added])
   return (
-    <article className="ig-card cursor-pointer" onClick={() => go('game', g.slug)}>
+    // round 7: the whole card is the title link (CardLink), the in mand button sits on top of it
+    <article className="ig-card">
       <div className="ig-card__body flex flex-col">
       <div className="ig-card__media relative">
         <Photo src={g.photo} alt={ALT[g.photo] ?? g.title} sizes="(min-width: 1024px) 300px, 100vw" contain className="aspect-[4/3] w-full" />
@@ -31,12 +33,12 @@ function GameCard({ g }: { g: G }) {
         <div className="flex flex-wrap gap-1.5">
           {g.aud.map((a) => <Tag key={a} tone="cream">{AUD_LABEL[a]}</Tag>)}
         </div>
-        <h3 className="ig-card__title">{g.title}</h3>
+        <h3 className="ig-card__title"><CardLink page="game" id={g.slug}>{g.title}</CardLink></h3>
         <p className="ig-card__text">{g.short}</p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-3">
           <span className="text-lead font-semibold">{g.price}</span>
           {!g.status ? (
-            <span onClick={(e) => e.stopPropagation()}>
+            <span className="relative z-10">
               <Btn
                 split
                 variant="dark"
@@ -67,7 +69,8 @@ export function Games() {
         label="paginakop"
         kicker="onze spellen"
         title="onze spellen"
-        sub="Zes spellen om te spelen, te leren en te groeien. Probeer eerst een preview van 30 seconden."
+        // The Elemental Five is one game in three versions: four games, not six
+        sub="Vier spellen om te spelen, te leren en te groeien. The Elemental Five kun je hier meteen spelen."
         photo={BRIGHT.games}
         alt={ALT[BRIGHT.games]}
         tone="orange"
@@ -286,7 +289,8 @@ function FullGame() {
             <iframe src={E5_SRC} title="The Elemental Five, demo" allow="autoplay; fullscreen" scrolling="no" className="block h-full w-full border-0" />
           </div>
         ) : (
-          <div className="relative flex flex-col items-center gap-8 overflow-hidden rounded-box bg-ig-ink px-6 pb-10 pt-12">
+          // round 7: testers clicked the cards, so the whole dark panel is the button. the split button inside is only its label
+          <button type="button" onClick={start} aria-label="speel de demo" className="ig-demo-closed relative flex w-full cursor-pointer flex-col items-center gap-8 overflow-hidden rounded-box bg-ig-ink px-6 pb-10 pt-12 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ig-ink">
             {/* the five card-1s from the game, in a fan */}
             <div className="flex justify-center" aria-hidden>
               {E5_FAN.map((el, i) => (
@@ -300,8 +304,8 @@ function FullGame() {
                 />
               ))}
             </div>
-            <Btn split variant="light" onClick={start}>speel de demo</Btn>
-          </div>
+            <SplitBtn as="span" tone="cream">speel de demo</SplitBtn>
+          </button>
         )}
         {/* always there, also in the test: it's part of the site */}
         <div key={pulse} ref={strip} className={`mt-6 flex flex-wrap items-center justify-between gap-4 rounded-box bg-white p-5 @3xl:px-8 ${pulse ? 'ig-nudge' : ''}`}>

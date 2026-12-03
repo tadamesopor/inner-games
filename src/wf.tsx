@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type CSSPropert
 import { PencilMark, SplitBtn } from './motionui'
 import { initFooterReveal, initHeroWaves, initLogos, initNav } from './motion'
 import { CLIENTS, GAMES, PARTNERS, WORKSHOPS, type Aud } from './data'
+import { toUrl } from './seo'
 
 export type PageId =
   | 'home'
@@ -247,6 +248,27 @@ export function H1({ children, className = '' }: { children: ReactNode; classNam
 
 export function H2({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <h2 className={`text-h2 font-bold lowercase tracking-tight ${className}`}>{children}</h2>
+}
+
+/** the title of a card that is a link: a real <a href> with the clean url, and its ::after stretched over the
+    whole card (the body is position: relative), so a click anywhere on the card is a click on a link, and
+    Tab + Enter work. buttons inside the card sit on top with relative z-10. WP: the card's title link */
+export function CardLink({ page, id, children }: { page: PageId; id: string; children: ReactNode }) {
+  const { go } = useContext(Ctx)
+  return (
+    <a
+      href={toUrl(page, id)}
+      onClick={(e) => {
+        // ctrl / cmd click: a new tab, like any link
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return
+        e.preventDefault()
+        go(page, id)
+      }}
+      className="after:absolute after:inset-0 after:rounded-box after:content-[''] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-ig-ink"
+    >
+      {children}
+    </a>
+  )
 }
 
 export function Tag({ children, tone = 'yellow' }: { children: ReactNode; tone?: 'yellow' | 'white' | 'orange' | 'cream' }) {

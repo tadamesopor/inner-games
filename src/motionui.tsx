@@ -16,7 +16,8 @@ export function PencilMark({ name, className = '' }: { name: string; className?:
   return <svg className={`ig-pencil ${className}`} viewBox={html?.viewBox} aria-hidden focusable="false" dangerouslySetInnerHTML={{ __html: html?.inner ?? '' }} />
 }
 
-/** the split button: text part + arrow part, for main actions only */
+/** the split button: text part + arrow part, for main actions only. as="span": only the look, for inside
+    something that is already a button (the closed demo panel) */
 export function SplitBtn({
   children,
   tone = 'orange',
@@ -24,6 +25,7 @@ export function SplitBtn({
   className = '',
   type = 'button',
   disabled,
+  as = 'button',
 }: {
   children: ReactNode
   tone?: 'orange' | 'ink' | 'cream'
@@ -31,14 +33,12 @@ export function SplitBtn({
   className?: string
   type?: 'button' | 'submit'
   disabled?: boolean
+  as?: 'button' | 'span'
 }) {
+  const cls = `${tone === 'orange' ? 'ig-btn-split' : `ig-btn-split ig-btn-split--${tone}`} disabled:opacity-50 ${className}`
+  const Tag = as
   return (
-    <button
-      type={type}
-      disabled={disabled}
-      onClick={onClick}
-      className={`${tone === 'orange' ? 'ig-btn-split' : `ig-btn-split ig-btn-split--${tone}`} disabled:opacity-50 ${className}`}
-    >
+    <Tag {...(as === 'button' ? { type, disabled, onClick } : {})} className={cls}>
       {/* two copies of the text and the arrow, for the roll on hover */}
       <span className="ig-btn-split__label">
         <span className="ig-btn-split__roll">
@@ -56,6 +56,6 @@ export function SplitBtn({
           </span>
         </span>
       </span>
-    </button>
+    </Tag>
   )
 }

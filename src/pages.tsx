@@ -3,7 +3,7 @@ import { initBoxscene, initHeroTable, initHeroWaves, initSpeelpad } from './moti
 import { ALT, AUD_LABEL, AUDS, BRIGHT, CLIENTS, GAMES, LOCATION, PHOTOS, PROJECTS, QUOTE, WORKSHOPS, type Aud, type Workshop as WS } from './data'
 import { MEMBERS, PILLARS } from './team'
 import { playE5 } from './shop'
-import { AudIcon, chip, LEGAL, Todo, Btn, ClientStrip, ContactCta, Ctx, H1, H2, Header, PageHero, Photo, Section, SHOW_PLACEHOLDERS, Tag, btnLink, useMotion } from './wf'
+import { AudIcon, CardLink, chip, LEGAL, Todo, Btn, ClientStrip, ContactCta, Ctx, H1, H2, Header, PageHero, Photo, Section, SHOW_PLACEHOLDERS, Tag, btnLink, useMotion } from './wf'
 
 // TODO Ariën: check the hero title and subtitle (draft from the midterm: say what InnerGames does).
 // the workshops in data.ts take 1,5 to 4 uur (energiek team is 3 sessions of 4 uur), not "2 tot 3 uur".
@@ -45,7 +45,8 @@ function Theme({ w, className = '' }: { w: WS; className?: string }) {
 function WorkshopCard({ w }: { w: WS }) {
   const { go } = useContext(Ctx)
   return (
-    <article className="ig-card ig-card--hot cursor-pointer" onClick={() => go('workshop', w.slug)}>
+    // round 7: the whole card is the title link (CardLink), no onClick on the article, so the tracking sees a link
+    <article className="ig-card ig-card--hot">
       <div className="ig-card__body flex flex-col">
       <div className="ig-card__media">
         <Photo src={w.photo} alt={ALT[w.photo] ?? w.title} sizes="(min-width: 1024px) 360px, 100vw" className="aspect-[4/3] w-full" />
@@ -53,7 +54,7 @@ function WorkshopCard({ w }: { w: WS }) {
       <div className="flex flex-1 flex-col gap-3 px-2 pb-2 pt-4">
         <AudTags aud={w.aud} />
         <Theme w={w} />
-        <h3 className="ig-card__title">{w.title}</h3>
+        <h3 className="ig-card__title"><CardLink page="workshop" id={w.slug}>{w.title}</CardLink></h3>
         <p className="ig-card__text">{w.tagline}</p>
         <div className="mt-auto flex items-end justify-between gap-3 pt-2">
           <div>
@@ -61,8 +62,8 @@ function WorkshopCard({ w }: { w: WS }) {
             <p className="mt-0.5 text-body font-semibold text-ig-ink">{w.price}</p>
           </div>
           <button
-            className="inline-flex min-h-11 shrink-0 items-end border-b-2 border-ig-orange pb-0.5 text-body font-semibold text-ig-ink"
-            onClick={(e) => { e.stopPropagation(); go('workshop', w.slug) }}
+            className="relative z-10 inline-flex min-h-11 shrink-0 items-end border-b-2 border-ig-orange pb-0.5 text-body font-semibold text-ig-ink"
+            onClick={() => go('workshop', w.slug)}
           >
             bekijk →
           </button>
