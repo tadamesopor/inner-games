@@ -196,7 +196,7 @@ export default function App() {
       {group && <Participant group={group} pageKey={sel ? `${page}/${sel}` : page} go={go} />}
       {/* in the test no prototype markers: the stop squares of the speelpad go (the line and pawn stay) */}
       {group && <style>{'.ig-speelpad__stop{display:none}'}</style>}
-      {replay && bar && <TaskBar title={bar.title} text={bar.text} phone={innerWidth < 640} folded={false} onFold={() => {}} buttons={<TaskButtons />} />}
+      {replay && bar && <TaskBar title={bar.title} text={bar.text} phone={innerWidth < 640} folded={false} onFold={() => {}} buttons={<TaskButtons phone={innerWidth < 640} />} />}
       {/* the prototype options: a small ⚙ bottom left, opened on click. completely hidden in test mode,
           so it can't cover anything; the test leader brings it back by pressing G three times */}
       {!group && !replay && !(tasks && !tools) && (

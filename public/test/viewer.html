@@ -353,6 +353,9 @@
         }
         if (CLICKS.includes(e.type) && e.x != null) acts.push({ t, k: 'click', type: e.type, x: e.x, y: e.y, sy: e.sy, label: e.detail })
         if (e.type === 'e5:open') acts.push({ t, k: 'game' })
+        // round 7: Klaar, then "terug naar de taak" from the questions. the time in between is the questions
+        if (e.type === 'task:reopen') acts.push({ t, k: 'note', label: 'terug naar de taak (na de vragen)' })
+        if (e.type === 'task_done' && data.ev.some((x) => x.type === 'task:reopen' && x.t >= e.t)) acts.push({ t, k: 'note', label: 'klaar, naar de vragen' })
       }
       pages = acts.filter((a) => a.k === 'page')
       old = taskId === 'b3_old'
@@ -470,6 +473,7 @@
       } else c.toggleAttribute('hidden', true)
       // clicks: a ring, and the label for 1.5 s
       if (animate) for (const e of acts) if (e.k === 'click' && e.t > from && e.t <= now) ring(e)
+      if (animate) for (const e of acts) if (e.k === 'note' && e.t > from && e.t <= now) caption(e.label, 2500)
       // the game: only that they opened it, and how long
       const g = acts.filter((e) => e.k === 'game' && e.t <= now && e.t >= p.t)
       const tt = data.t

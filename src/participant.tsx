@@ -95,7 +95,8 @@ type Seg = TaskId | 'b3_old' | 'b3_new'
 type Shot = 'desktop' | 'mobile' | 'none' // which screenshot of the old site, 'none' when both are missing
 type Status = 'bezig' | 'compleet' | 'onvolledig'
 type Ev = TEv & { task?: Seg; from?: string; to?: string } // from/to: the screens of a "vorige"
-type TaskRes = { start?: number; end?: number; result?: 'klaar' | 'vast' }
+// paused: ms spent on the questions before 'terug naar de taak' (round 7). the task time leaves it out
+type TaskRes = { start?: number; end?: number; result?: 'klaar' | 'vast'; paused?: number }
 
 type Session = {
   v: 6
@@ -376,7 +377,7 @@ function taskStats(s: Session, mouse: Mouse) {
       id,
       title: TASK_TITLE[id],
       text: (steps.find((st) => st.kind === 'task' && st.id === id) as { text: string } | undefined)?.text ?? '',
-      seconds: r.start && r.end ? Math.round((r.end - r.start) / 1000) : null,
+      seconds: r.start && r.end ? Math.round((r.end - r.start - (r.paused ?? 0)) / 1000) : null,
       result: r.result ?? 'niet gedaan',
       stuck: r.result === 'vast',
       pages,
@@ -385,16 +386,21 @@ function taskStats(s: Session, mouse: Mouse) {
     }
     if (id === 't4') {
       // the game: the preview page, or the demo on the product page (e5:open). time until the next page
+      // the time on the questions doesn't count: Klaar stops it, 'terug naar de taak' goes on where it was
       let ms = 0
       let since: number | null = null
+      let inside = false
       const endT = r.end && r.start ? r.end - s.started : null
       for (const e of ev) {
         const into = (e.type === 'page' && e.detail.startsWith('preview')) || e.type === 'e5:open'
-        if (e.type === 'page' && since !== null) {
+        if ((e.type === 'page' || e.type === 'task_done' || e.type === 'task_stuck') && since !== null) {
           ms += e.t - since
           since = null
         }
+        if (e.type === 'page') inside = into
+        if (e.type === 'e5:open') inside = true
         if (into && since === null) since = e.t
+        if (e.type === 'task:reopen' && inside) since = e.t
       }
       if (since !== null && endT !== null) ms += endT - since
       stat.previewOpened = ev.some((e) => (e.type === 'page' && e.detail.startsWith('preview')) || e.type === 'e5:open')
@@ -796,11 +802,14 @@ export default function Participant({ group, pageKey, go }: { group: Group; page
     setS(n)
   }
   const next = () => advance(sRef.current)
+  // where they were on the page when they pressed Klaar, for "terug naar de taak"
+  const taskScroll = useRef(0)
   const finishTask = (result: 'klaar' | 'vast') => {
     if (step.kind !== 'task') return
     const now = Date.now()
     const id = step.id
     const d = sRef.current
+    taskScroll.current = window.scrollY
     runningRef.current = undefined
     advance({
       ...d,
@@ -823,6 +832,32 @@ export default function Participant({ group, pageKey, go }: { group: Group; page
     window.scrollTo(0, 0)
     sRef.current = n
     setS(n)
+  }
+
+  // "terug naar de taak" (round 7): on the first question screen after a task. on an iPhone a tester pressed
+  // Klaar too early and couldn't get back to the site. back to the task, on the same page and scroll; the time
+  // on the questions is kept apart (paused), so the task time goes on where it stopped. the answers stay,
+  // Klaar again shows the same questions
+  const reopenable = step.kind === 'ask' && prev?.kind === 'task'
+  const reopen = () => {
+    if (!reopenable || prev?.kind !== 'task') return
+    const d = sRef.current
+    const now = Date.now()
+    const id = prev.id
+    const r = d.tasks[id] ?? {}
+    const paused = (r.paused ?? 0) + (r.end ? now - r.end : 0)
+    const n: Session = {
+      ...d,
+      step: d.step - 1,
+      tasks: { ...d.tasks, [id]: { start: r.start, paused } },
+      events: d.events.length >= MAX_EVENTS ? d.events : [...d.events, { t: now - d.started, type: 'task:reopen', detail: id, task: id }],
+    }
+    runningRef.current = id
+    setFolded(false)
+    sRef.current = n
+    setS(n)
+    const y = taskScroll.current
+    setTimeout(() => window.scrollTo(0, y), 50)
   }
 
   const begin = () => {
@@ -954,6 +989,11 @@ export default function Participant({ group, pageKey, go }: { group: Group; page
             <button type="button" onClick={back} className={secondary}>vorige</button>
             <button type="button" disabled={missing} onClick={next} className={`${primary} flex-1 sm:flex-none`}>Volgende</button>
           </div>
+        ) : reopenable ? (
+          <div className="mt-8 flex flex-wrap-reverse items-center justify-between gap-3">
+            <button type="button" onClick={reopen} className={secondary}>terug naar de taak</button>
+            <button type="button" disabled={missing} onClick={next} className={`${primary} flex-1 sm:flex-none`}>Volgende</button>
+          </div>
         ) : (
           <button type="button" disabled={missing} onClick={next} className={`${primary} mt-8 w-full sm:w-auto`}>Volgende</button>
         )}
@@ -1008,7 +1048,7 @@ export default function Participant({ group, pageKey, go }: { group: Group; page
     const title = step.kind === 'task' ? `Taak ${step.id.slice(1)} van 4` : `Stap ${nr} van ${numbered.length}`
     const buttons =
       step.kind === 'task' ? (
-        <TaskButtons onDone={() => finishTask('klaar')} onStuck={() => finishTask('vast')} />
+        <TaskButtons phone={phone} onDone={() => finishTask('klaar')} onStuck={() => finishTask('vast')} />
       ) : (
         <button type="button" onClick={next} className={`${big} bg-ig-yellow text-ig-ink hover:bg-ig-yellow-light`}>Verder</button>
       )
@@ -1097,13 +1137,14 @@ export default function Participant({ group, pageKey, go }: { group: Group; page
 }
 
 // the task bar. desktop: a slim bar at the top, the menu moves down under it. phone: a bar at the bottom,
-// at most 30% of the screen, that folds to one line. the replay (replay.ts) shows the same bar, so the
-// page lies exactly where it lay for the participant
+// at most 45% of the visible screen (svh: with the Safari bars), that folds to one line. round 7: on an iPhone SE
+// the text and both buttons must fit without scrolling the bar, so on a phone 16px text and the buttons
+// side by side. the replay (replay.ts) shows the same bar, so the page lies exactly where it lay for the participant
 export function TaskBar({ title, text, phone, folded, onFold, buttons }: { title: string; text: string; phone: boolean; folded: boolean; onFold: (f: boolean) => void; buttons: ReactNode }) {
   return (
     <>
       <BarSpace phone={phone} />
-      <div data-participant role="region" aria-label="De taak" className={`ig-ptask fixed inset-x-0 z-[95] bg-ig-ink text-ig-cream shadow-lift ${phone ? 'bottom-0 max-h-[30vh] overflow-y-auto rounded-t-box' : 'top-0'}`}>
+      <div data-participant role="region" aria-label="De taak" className={`ig-ptask fixed inset-x-0 z-[95] bg-ig-ink text-ig-cream shadow-lift ${phone ? 'bottom-0 max-h-[45svh] overflow-y-auto rounded-t-box' : 'top-0'}`}>
         {phone && folded ? (
           <div className="flex items-center justify-between gap-3 px-4 py-2">
             <span className="text-[16px] font-semibold">{title}</span>
@@ -1116,9 +1157,9 @@ export function TaskBar({ title, text, phone, folded, onFold, buttons }: { title
                 <p className="text-[15px] font-semibold uppercase tracking-wide text-ig-yellow">{title}</p>
                 {phone && <button type="button" onClick={() => onFold(true)} className="min-h-10 px-2 text-[16px] underline">verberg</button>}
               </div>
-              <p className="text-[18px] leading-snug">{text}</p>
+              <p className={`${phone ? 'text-[16px]' : 'text-[18px]'} leading-snug`}>{text}</p>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">{buttons}</div>
+            <div className={phone ? 'grid grid-cols-2 gap-2 [&>button]:px-3 [&>button]:text-[16px] [&>button]:leading-tight [&>button:only-child]:col-span-2' : 'flex shrink-0 flex-wrap gap-2'}>{buttons}</div>
           </div>
         )}
       </div>
@@ -1126,10 +1167,11 @@ export function TaskBar({ title, text, phone, folded, onFold, buttons }: { title
   )
 }
 
-export function TaskButtons({ onDone, onStuck }: { onDone?: () => void; onStuck?: () => void }) {
+// on a phone the questions cover the whole site, so the button says where it goes (round 7)
+export function TaskButtons({ phone, onDone, onStuck }: { phone?: boolean; onDone?: () => void; onStuck?: () => void }) {
   return (
     <>
-      <button type="button" onClick={onDone} className={`${big} bg-ig-yellow text-ig-ink hover:bg-ig-yellow-light`}>Klaar</button>
+      <button type="button" onClick={onDone} className={`${big} bg-ig-yellow text-ig-ink hover:bg-ig-yellow-light`}>{phone ? 'Klaar, naar de vragen' : 'Klaar'}</button>
       <button type="button" onClick={onStuck} className={`${big} border-[1.5px] border-ig-cream/70 text-ig-cream hover:bg-ig-cream/15`}>Ik kom er niet uit</button>
     </>
   )
