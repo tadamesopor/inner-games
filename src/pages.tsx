@@ -102,10 +102,11 @@ const HOW: [string, string][] = [
 // what lies on the table. at = place on desktop, pile = place on a phone, both in the 640px design frame
 // (x, y, tilt). w = width in design px. no object covers more than about 20% of another
 const TABLE = {
-  ws: { at: '20,40,-6', pile: '10,20,-6', w: 250 },
-  box: { at: '430,20,7', pile: '470,0,7', w: 150 },
-  // the workshop photo is the biggest object on the table (round 7)
-  tafel: { at: '355,335,5', pile: '360,190,4', w: 270 },
+  // round 7: the workshop photo is the first thing you see and clearly the biggest. the energiek team!
+  // selfie is small, bottom right
+  ws: { at: '10,14,-4', pile: '10,10,-5', w: 340 },
+  box: { at: '440,20,7', pile: '470,0,7', w: 150 },
+  team: { at: '425,404,5', pile: '400,230,4', w: 190 },
   e5: { at: '10,368,-3', pile: '120,236,-3', w: 200 },
 }
 
@@ -114,7 +115,7 @@ function HeroNew() {
   const waves = useMotion<SVGSVGElement>(initHeroWaves)
   const table = useMotion<HTMLDivElement>(initHeroTable)
   const e5 = GAMES[0]
-  const print = (key: 'ws' | 'tafel', src: string, caption: string) => (
+  const print = (key: 'ws' | 'team', src: string, caption: string) => (
     <figure className="ig-table__item ig-table__print" data-key={key} data-at={TABLE[key].at} data-pile={TABLE[key].pile} style={{ '--w': TABLE[key].w } as CSSProperties}>
       <img src={`${src}-800.webp`} srcSet={`${src}-400.webp 400w, ${src}-800.webp 800w`} sizes="260px" alt={ALT[src]} width={800} height={600} draggable={false} />
       <figcaption>{caption}</figcaption>
@@ -126,7 +127,7 @@ function HeroNew() {
       <div className="ig-hero__body grid items-center gap-12 @6xl:grid-cols-[minmax(0,520px)_1fr] @6xl:gap-12">
         <div className="max-w-[640px]">
           {/* white on orange only passes as large text, so everything here is big */}
-          <p className="mb-[clamp(8px,1.6vh,14px)] text-body font-semibold tracking-wide text-ig-yellow">{HERO.kicker}</p>
+          <p className="mb-[clamp(8px,1.6vh,14px)] text-lead font-semibold text-ig-cream">{HERO.kicker}</p>
           <h1 className="text-display font-bold tracking-tight">{HERO.title}</h1>
           {/* the gaps shrink on a short screen, so title, text and both buttons fit in the first screen */}
           <p className="mt-[clamp(16px,3.5vh,32px)] text-lead leading-snug">{HERO.sub}</p>
@@ -137,14 +138,14 @@ function HeroNew() {
           </div>
         </div>
         <div ref={table} className="ig-table">
-          {print('ws', WORKSHOPS[0].photo, 'energiek team!')}
+          {print('ws', PHOTOS.homeHero, 'midden in een workshop')}
           <img className="ig-table__item ig-table__cutout" data-key="box" data-at={TABLE.box.at} data-pile={TABLE.box.pile} style={{ '--w': TABLE.box.w } as CSSProperties} src="/assets/img/games/sociality-box.webp" alt="De doos van het spel Sociality" width={398} height={459} draggable={false} />
-          {print('tafel', PHOTOS.homeHero, 'midden in een workshop')}
+          {print('team', WORKSHOPS[0].photo, 'energiek team!')}
           <img className="ig-table__item ig-table__cutout" data-key="e5" data-at={TABLE.e5.at} data-pile={TABLE.e5.pile} style={{ '--w': TABLE.e5.w } as CSSProperties} src={`${e5.photo}-800.webp`} srcSet={`${e5.photo}-400.webp 400w, ${e5.photo}-800.webp 800w`} sizes="260px" alt={ALT[e5.photo]} width={800} height={800} draggable={false} />
           <div className="ig-table__labels">
-            <button type="button" className="ig-table__label" data-for="ws" data-at="90,318" onClick={() => go('workshops')}>bekijk de workshops →</button>
-            <button type="button" className="ig-table__label" data-for="box" data-at="396,268" onClick={() => go('games')}>bekijk de spellen →</button>
-            <button type="button" className="ig-table__label" data-for="e5" data-at="180,580" onClick={() => playE5(go)}>speel het spel →</button>
+            <button type="button" className="ig-table__label" data-for="ws" data-at="230,330" onClick={() => go('workshops')}>bekijk de workshops →</button>
+            <button type="button" className="ig-table__label" data-for="box" data-at="400,250" onClick={() => go('games')}>bekijk de spellen →</button>
+            <button type="button" className="ig-table__label" data-for="e5" data-at="196,596" onClick={() => playE5(go)}>speel het spel →</button>
           </div>
         </div>
         {/* on a phone: no table but a row you swipe through. one object per tile, with its curly arrow and label */}
