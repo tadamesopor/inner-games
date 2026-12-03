@@ -33,6 +33,15 @@ function AudTags({ aud }: { aud: Aud[] }) {
   )
 }
 
+// what a workshop is about, on the card and under the title of the workshop page
+function Theme({ w, className = '' }: { w: WS; className?: string }) {
+  return (
+    <p className={`ig-card__meta ${className}`}>
+      over: <span className="font-semibold text-ig-ink">{w.theme}</span>
+    </p>
+  )
+}
+
 function WorkshopCard({ w }: { w: WS }) {
   const { go } = useContext(Ctx)
   return (
@@ -43,6 +52,7 @@ function WorkshopCard({ w }: { w: WS }) {
       </div>
       <div className="flex flex-1 flex-col gap-3 px-2 pb-2 pt-4">
         <AudTags aud={w.aud} />
+        <Theme w={w} />
         <h3 className="ig-card__title">{w.title}</h3>
         <p className="ig-card__text">{w.tagline}</p>
         <div className="mt-auto flex items-end justify-between gap-3 pt-2">
@@ -450,6 +460,7 @@ export function Workshop() {
             <AudTags aud={w.aud} />
             {/* the gaps shrink on a short screen, so the facts and the button stay above the fold */}
             <H1 className="mt-[clamp(12px,2.5vh,20px)]">{w.title}</H1>
+            <Theme w={w} className="mt-2" />
             <p className="mt-[clamp(12px,2.5vh,20px)] max-w-xl text-lead leading-snug">{w.tagline}</p>
             <dl className="mt-[clamp(16px,3vh,24px)] grid grid-cols-2 gap-[clamp(8px,1.6vh,12px)] rounded-box bg-ig-cream p-4 text-meta">
               {facts.map(([k, v]) => (

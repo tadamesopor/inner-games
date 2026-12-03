@@ -58,6 +58,9 @@ export type Workshop = {
   slug: string
   title: string
   tagline: string
+  // what the workshop is about, in a few words. on the card and the workshop page (round 7: testers
+  // couldn't tell from the cards which workshop fits "a team that works on collaboration")
+  theme: string
   aud: Aud[]
   duration: string
   group: string
@@ -74,11 +77,13 @@ export type Workshop = {
   host?: string
 }
 
+// TODO Ariën: check the themes
 export const WORKSHOPS: Workshop[] = [
   {
     slug: 'energiek-team',
     title: 'Energiek team!',
     tagline: 'Ontdek hoe je werkt, wat je energie geeft en hoe je dat inzet in je teamrol.',
+    theme: 'samenwerken in je team',
     aud: ['organisaties'],
     duration: '3 sessies van 4 uur',
     group: 'tot 12 personen',
@@ -107,6 +112,7 @@ export const WORKSHOPS: Workshop[] = [
     slug: 'de-klimaat-collage',
     title: 'De Klimaat Collage',
     tagline: 'Ontdek met 42 kaarten hoe klimaatvraagstukken samenhangen.',
+    theme: 'klimaat en duurzaamheid',
     aud: ['onderwijs', 'organisaties'],
     duration: '3 uur',
     group: 'tot 30 personen',
@@ -133,6 +139,7 @@ export const WORKSHOPS: Workshop[] = [
     slug: 'hoezo-raar',
     title: 'Hoezo Raar?!',
     tagline: 'Een speelse, veilige ruimte om iets “raars” over jezelf te delen.',
+    theme: 'jezelf laten zien in een veilige groep',
     aud: ['onderwijs', 'organisaties'],
     duration: '1,5 uur',
     group: 'tot 25 personen',
@@ -155,6 +162,7 @@ export const WORKSHOPS: Workshop[] = [
     slug: 'positive-masculinity',
     title: 'Positive Masculinity',
     tagline: 'Wat betekent man zijn, voorbij sterk, dominant of succesvol?',
+    theme: 'man zijn en rolpatronen',
     aud: ['onderwijs'],
     duration: '± 2 uur',
     group: '3 tot 12 personen',
@@ -176,6 +184,7 @@ export const WORKSHOPS: Workshop[] = [
     slug: 'kansen-keren',
     title: 'Kansen Keren',
     tagline: 'Maak ongelijke kansen voelbaar en open het gesprek over levenspaden.',
+    theme: 'ongelijke kansen in de samenleving',
     aud: ['onderwijs', 'organisaties', 'trainers'],
     duration: '± 1,5 uur',
     group: '3 tot ~50 personen',
@@ -199,6 +208,7 @@ export const WORKSHOPS: Workshop[] = [
     slug: 'ontdek-jouw-drijfveren',
     title: 'Ontdek jouw drijfveren',
     tagline: 'Ontdek je gewoontegedrag en wat je eigenlijk liever doet.',
+    theme: 'jezelf en je drijfveren leren kennen',
     aud: ['organisaties', 'trainers'],
     duration: '± 4 uur',
     group: 'tot 12 personen',
@@ -222,6 +232,7 @@ export const WORKSHOPS: Workshop[] = [
     slug: 'hoofd-en-lichaam',
     title: 'Het spel tussen hoofd en lichaam',
     tagline: 'Meer focus, veerkracht, energie en balans onder druk.',
+    theme: 'focus, stress en balans',
     aud: ['organisaties', 'trainers'],
     duration: '± 4 uur (halve of hele dag mogelijk)',
     group: 'tot 12 personen, 1 trainer',
@@ -251,6 +262,7 @@ export const WORKSHOPS: Workshop[] = [
     slug: 'het-impact-imperium',
     title: 'Het Impact Imperium',
     tagline: 'Een competitief teamspel over circulaire economie.',
+    theme: 'circulaire economie',
     aud: ['onderwijs', 'organisaties'],
     duration: '1,5 tot 2 uur',
     group: 'tot 32 personen',
@@ -279,6 +291,7 @@ export const WORKSHOPS: Workshop[] = [
     slug: 'memorystory',
     title: 'MemoryStory',
     tagline: 'Maak zelf memorykaarten en open het gesprek.',
+    theme: 'verhalen delen en elkaar leren kennen',
     aud: ['onderwijs', 'organisaties'],
     duration: '1 tot 3 uur',
     group: '4 tot 30 personen',
