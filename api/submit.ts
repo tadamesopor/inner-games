@@ -39,6 +39,7 @@ type Body = {
     group: string
     profile: string
     status: string
+    site?: string // the site version (SITE_VERSION in src/participant.tsx). missing: test 1
     started: string
     ended: string | null
     minutes: number
@@ -88,6 +89,8 @@ export function buildMail(b: Body) {
   const s = b.session
   const id = clean(s.id, 6)
   const profile = clean(s.profile, 20)
+  // sessions from test 1 have no version (it came with round 7)
+  const site = clean(s.site, 20) || 'test-1'
   // the contact block, at the very top. only what was filled in, no block when nothing was
   const c: Contact = b.contact && typeof b.contact === 'object' ? b.contact : {}
   const yes = (v: unknown) => v === true
@@ -102,7 +105,7 @@ export function buildMail(b: Body) {
     ...(yes(c.nieuwsbrief) ? ['Nieuws over spellen en workshops: ja'] : []),
   ]
   const named = !!(oneLine(c.naam) || oneLine(c.email))
-  const subject = b.status === 'test' ? 'IG test DEMO' : `IG test ${b.group} ${id} ${profile} ${b.status}${named ? ' met naam' : ''}`
+  const subject = b.status === 'test' ? 'IG test DEMO' : `IG test ${b.group} ${id} ${profile} ${b.status}${named ? ' met naam' : ''} ${site}`
   const line = (k: string, v: unknown) => `${k}: ${v === '' || v == null ? '-' : v}`
   const list = (l: string[] = []) => (l.length ? `${l.length} (${l.join(', ')})` : '0')
   // B3 (nieuw): the first impression of the old and the new homepage as one block, above the other answers
@@ -126,6 +129,7 @@ export function buildMail(b: Body) {
     '',
     `Testsessie ${id} (${b.group === 'klant' ? 'klant' : 'nieuwe bezoeker'}), ${b.status}.`,
     '',
+    line('Siteversie', s.site ? site : 'test-1 (geen versie in de sessie)'),
     line('Profiel', profile),
     line('Begonnen', dutchTime(s.started)),
     line('Klaar', dutchTime(s.ended)),
@@ -159,8 +163,9 @@ export function buildMail(b: Body) {
     '',
     `In de bijlagen: de hele sessie als json (met ${s.events.length} gebeurtenissen en het muispad, te openen in /test/viewer.html) en de antwoorden als csv.`,
   ].join('\n')
-  const head = ['deelnemer', 'groep', 'profiel', 'status', 'vraag_id', 'vraag', 'antwoord']
-  const rows = s.answers.map((a) => [id, b.group, profile, b.status, a.id, a.q, a.a].map(csvCell).join(','))
+  // site_versie last, so the columns of test 1 csv files stay in the same place
+  const head = ['deelnemer', 'groep', 'profiel', 'status', 'vraag_id', 'vraag', 'antwoord', 'site_versie']
+  const rows = s.answers.map((a) => [id, b.group, profile, b.status, a.id, a.q, a.a, site].map(csvCell).join(','))
   const csv = '﻿' + [head.join(','), ...rows].join('\r\n')
   const name = `ig-test-${b.group}-${id}-${b.status}`
   return {

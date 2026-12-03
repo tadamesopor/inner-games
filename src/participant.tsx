@@ -12,6 +12,10 @@ import { fit, startTracking, summarize, type Extra, type Mouse, type TEv } from 
 
 export type Group = 'klant' | 'nieuw'
 
+// which version of the site a session was done on. saved in the session, and api/submit.ts puts it in the mail
+// and the csv. test 1 ran on the commit tagged test-1, without this: a session without a version is test 1
+export const SITE_VERSION = 'round-7'
+
 // ?test= is only in the url of the first page (go() pushes clean urls), so it's read once at startup and
 // the running session is kept under one key. a reload on /workshops continues the test. the key goes
 // away on the end screen, so after that the site is normal again and a new ?test= link starts over
@@ -103,6 +107,7 @@ type Session = {
   id: string
   group: Group
   status: Status
+  site?: string // SITE_VERSION when the session started
   step: number
   started: number
   ended?: number
@@ -288,7 +293,7 @@ function device(): Session['device'] {
 }
 // the order of the looks: 50/50, otherwise the second one always seems clearer (they already know a bit)
 const pickOrder = (): Order => startOf()?.order ?? (Math.random() < 0.5 ? 'old_first' : 'new_first')
-const fresh = (group: Group): Session => ({ v: 6, id: newId(), group, status: 'bezig', step: 0, started: Date.now(), device: device(), ans: {}, tasks: {}, events: [], sent: {}, ...(group === 'nieuw' ? { b3Order: pickOrder() } : {}) })
+const fresh = (group: Group): Session => ({ v: 6, id: newId(), group, status: 'bezig', site: SITE_VERSION, step: 0, started: Date.now(), device: device(), ans: {}, tasks: {}, events: [], sent: {}, ...(group === 'nieuw' ? { b3Order: pickOrder() } : {}) })
 // saved only after the consent box: someone who never starts leaves nothing behind
 const save = (s: Session) => {
   if (!s.consentAt) return
@@ -430,6 +435,7 @@ const payload = (s: Session, mouse: Mouse, status: Status | 'test', honey: strin
         group: s.group,
         profile: profileOf(s.ans) ?? 'onbekend',
         status,
+        ...(s.site ? { site: s.site } : {}),
         started: new Date(s.started).toISOString(),
         ended: s.ended ? new Date(s.ended).toISOString() : null,
         minutes: Math.round(((s.ended ?? Date.now()) - s.started) / 6000) / 10,

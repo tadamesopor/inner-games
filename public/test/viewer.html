@@ -225,7 +225,7 @@
   function show() {
     $('app').classList.add('on')
     const v = viewport()
-    $('who').textContent = `${session.id}, ${session.group}, ${session.profile}, ${session.status}`
+    $('who').textContent = `${session.id}, ${session.group}, ${session.profile}, ${session.status}, ${session.site ?? 'test-1'}`
     const started = session.started ? new Date(session.started) : null
     $('when').textContent = started ? `sessie van ${started.toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })}` : ''
     $('tasks').innerHTML = ''
