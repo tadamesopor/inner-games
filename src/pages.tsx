@@ -182,6 +182,46 @@ function HeroNew() {
 // file -> width / height of the cut-out logo, so each keeps its own shape
 const PROOF: Record<string, number> = { asml: 108 / 52, fontys: 122 / 77, han: 90 / 77, summa: 155 / 76 }
 
+// hero lab B, foto: one big workshop photo behind the text, with a dark gradient from the left so the text
+// stays readable. sizes, colours and spacing from the mock-up (docs/hero-lab/hero_mockups_reference.html, #B).
+// the client logos sit in the hero, in white; ProofStrip is only shown under it on a phone.
+// phone: the photo on top, the text on an ink block under it. WP: colour section with a background image
+function HeroFoto() {
+  const { go } = useContext(Ctx)
+  const src = PHOTOS.homeHero
+  const proof = CLIENTS.filter((c) => c.file in PROOF)
+  return (
+    <Section id="A" label="hero: foto" className="ig-hero flex flex-col bg-ig-ink pb-0! text-white [--focus:var(--ig-cream)] @max-[640px]:px-0 @max-[640px]:pt-0! @min-[640px]:min-h-svh @min-[640px]:pt-[150px]!" innerClassName="flex flex-1 flex-col" note="grote foto achter de tekst · logo's in wit">
+      <div className="relative h-[45svh] @min-[640px]:absolute @min-[640px]:inset-0 @min-[640px]:h-auto">
+        <img src={`${src}-1600.webp`} srcSet={`${src}-800.webp 800w, ${src}-1600.webp 1600w`} sizes="100vw" alt={ALT[src]} width={1600} height={1200} className="absolute inset-0 h-full w-full object-cover object-[center_30%] @min-[640px]:object-[center_35%]" />
+        <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(42,24,16,.82)_0%,rgba(42,24,16,.55)_45%,rgba(42,24,16,.05)_75%)] @min-[640px]:block" aria-hidden />
+        <p className="absolute bottom-3 right-4 text-[15px] opacity-85 @min-[640px]:bottom-[30px] @min-[640px]:right-[40px]">Ariën tijdens een workshop</p>
+      </div>
+      <div className="relative px-(--side-pad) py-8 @min-[640px]:w-[640px] @min-[640px]:max-w-full @min-[640px]:p-0">
+        {/* the yellow kicker passes contrast here: it lies on the dark side of the gradient (or the ink block) */}
+        <p className="text-[19px] font-semibold tracking-[.02em] text-ig-yellow">{HERO.kicker}</p>
+        <h1 className="mb-[22px] mt-[14px] text-[40px] font-bold leading-[1.02] tracking-[-.02em] @min-[640px]:text-[64px]">{HERO.title}</h1>
+        <p className="max-w-[560px] text-[19px] leading-[1.45] @min-[640px]:text-[21px]">{HERO.sub}</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Btn split variant="light" onClick={() => go('workshops')}>bekijk de workshops</Btn>
+          <Btn variant="ghostLight" className="normal-case! bg-[rgba(42,24,16,.35)]! focus-visible:outline-ig-cream!" onClick={() => go('contact')}>plan een gesprek met Ariën</Btn>
+        </div>
+      </div>
+      {/* the logos in the hero, white. on a phone ProofStrip under the hero has them */}
+      <div className="relative mt-auto hidden items-center gap-[34px] pb-[34px] pt-10 @min-[640px]:flex">
+        <p className="text-[15px] font-semibold opacity-80">o.a. gespeeld met</p>
+        <ul className="flex items-center gap-[34px]" aria-label="opdrachtgevers">
+          {proof.map((c) => (
+            <li key={c.file}>
+              <img src={`/assets/img/clients/${c.file}.png`} alt={c.name} className="h-[22px] w-auto opacity-85 [filter:brightness(0)_invert(1)]" style={{ aspectRatio: PROOF[c.file] }} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+  )
+}
+
 /** a calm strip right under the hero: a few clients, in one ink tone, on cream */
 function ProofStrip() {
   const proof = CLIENTS.filter((c) => c.file in PROOF)
@@ -215,8 +255,9 @@ export function Home() {
   return (
     <>
       <Header active="home" tone={hero === 'oud' ? 'cream' : 'hero'} />
-      {/* the hero lab (wf.tsx HEROES). foto and split come in their own commits, until then they show the table */}
-      {hero !== 'oud' && <HeroNew />}
+      {/* the hero lab (wf.tsx HEROES). split comes in its own commit, until then it shows the table */}
+      {(hero === 'tafel' || hero === 'split') && <HeroNew />}
+      {hero === 'foto' && <HeroFoto />}
       {/* option B (round 3): text on cream, the photo in its own box */}
       {hero === 'oud' && (
       <Section id="A" label="hero" className="bg-ig-cream" note="tekst op crème · foto in een eigen kader rechts">
@@ -237,7 +278,8 @@ export function Home() {
       </Section>
       )}
 
-      <ProofStrip />
+      {/* under the foto hero the logos are in the hero itself, except on a phone */}
+      {hero === 'foto' ? <div className="@min-[640px]:hidden"><ProofStrip /></div> : <ProofStrip />}
 
       <Speelpad>
       {/* round 7: why InnerGames exists, right under the logos. testers missed it, the old site had it.
