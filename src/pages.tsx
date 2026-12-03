@@ -222,6 +222,65 @@ function HeroFoto() {
   )
 }
 
+// hero lab C, split: kies je groep. two halves, team and klas, each with its own photo, gradient and button,
+// and a cream strip with the one line about InnerGames and the way in for trainers. sizes, colours and
+// spacing from the mock-up (docs/hero-lab/hero_mockups_reference.html, #C). the visible titles are h2, the
+// page h1 is there for screen readers. phone: the halves stacked, then the strip. WP: two columns with a
+// background image each, and a colour section for the strip
+// TODO Ariën: check the texts of the two halves
+const SPLIT = [
+  {
+    key: 'team',
+    photo: WORKSHOPS.find((w) => w.slug === 'ontdek-jouw-drijfveren')!.photo,
+    shade: 'bg-[linear-gradient(0deg,rgba(200,68,19,.92),rgba(200,68,19,.2)_70%)]',
+    title: 'voor je team',
+    text: 'Workshops die je team dichter bij elkaar brengen. Spelen, terugkijken, bewegen.',
+    cta: 'workshops voor organisaties',
+    aud: 'organisaties',
+  },
+  {
+    key: 'klas',
+    photo: WORKSHOPS.find((w) => w.slug === 'de-klimaat-collage')!.photo,
+    shade: 'bg-[linear-gradient(0deg,rgba(42,24,16,.85),rgba(42,24,16,.15)_70%)]',
+    title: 'voor je klas',
+    text: 'Spellen en lessen voor mbo en hbo, over klimaat, kansen en jezelf.',
+    cta: 'workshops voor onderwijs',
+    aud: 'onderwijs',
+  },
+] as const
+
+function HeroSplit() {
+  const { go } = useContext(Ctx)
+  return (
+    <Section id="A" label="hero: split" className="ig-hero flex flex-col bg-ig-ink p-0! text-white [--focus:var(--ig-cream)] @min-[640px]:min-h-svh" innerClassName="flex flex-1 flex-col max-w-none!" note="kies je groep: team of klas · strook voor trainers">
+      <h1 className="sr-only">{HERO.title}</h1>
+      <div className="grid flex-1 @min-[640px]:grid-cols-2">
+        {SPLIT.map((h, i) => (
+          <div key={h.key} className="relative flex min-h-[50svh] flex-col justify-end overflow-hidden">
+            <img src={`${h.photo}-1600.webp`} srcSet={`${h.photo}-800.webp 800w, ${h.photo}-1600.webp 1600w`} sizes="(min-width: 640px) 50vw, 100vw" alt={ALT[h.photo] ?? ''} width={1600} height={1200} className="absolute inset-0 h-full w-full object-cover" />
+            <div className={`absolute inset-0 ${h.shade}`} aria-hidden />
+            {/* the left text starts at the edge of the menu, the right one 64px into its half. 40px above the strip */}
+            <div className={`relative w-[560px] max-w-full px-(--side-pad) pb-10 @min-[640px]:pr-0 ${i === 0 ? '@min-[640px]:pl-[max(var(--side-pad),calc(50cqi-640px))]' : '@min-[640px]:pl-16'}`}>
+              <h2 className="mb-[14px] text-[40px] font-bold lowercase leading-[1.02] tracking-[-.02em] @min-[640px]:text-[56px]">{h.title}</h2>
+              <p className="mb-[22px] max-w-[470px] text-[19px] leading-[1.4]">{h.text}</p>
+              <Btn split variant="light" onClick={() => go('workshops', h.aud)}>{h.cta}</Btn>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="bg-ig-cream px-(--side-pad) text-[17px] text-ig-ink">
+        <div className="mx-auto flex min-h-14 max-w-[1280px] flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2 [--focus:var(--ig-ink)]">
+          <p><b className="text-ig-orange-text">InnerGames</b> · workshops met spellen, vanuit Eindhoven. Een spel haalt de rem eraf.</p>
+          <p>
+            trainer of coach?{' '}
+            <button type="button" onClick={() => go('trainer')} className="inline-flex min-h-11 items-center font-bold text-ig-orange-text">leer zelf werken met onze spellen →</button>
+          </p>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
 /** a calm strip right under the hero: a few clients, in one ink tone, on cream */
 function ProofStrip() {
   const proof = CLIENTS.filter((c) => c.file in PROOF)
@@ -255,8 +314,9 @@ export function Home() {
   return (
     <>
       <Header active="home" tone={hero === 'oud' ? 'cream' : 'hero'} />
-      {/* the hero lab (wf.tsx HEROES). split comes in its own commit, until then it shows the table */}
-      {(hero === 'tafel' || hero === 'split') && <HeroNew />}
+      {/* the hero lab (wf.tsx HEROES) */}
+      {hero === 'tafel' && <HeroNew />}
+      {hero === 'split' && <HeroSplit />}
       {hero === 'foto' && <HeroFoto />}
       {/* option B (round 3): text on cream, the photo in its own box */}
       {hero === 'oud' && (
