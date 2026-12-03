@@ -117,13 +117,32 @@ A tester on Safari for iPhone (375x622) pressed Klaar in task 2 after 26 seconds
 - Train-de-trainer page subtitle: `Leer zelf werken met onze spellen: van zelf spelen tot zelf workshops geven.`
 - Menu label stays `train-de-trainer`.
 
+## Part 8. A shorter contact form
+
+The form is long: 7 fields plus the button, taller than one screen. In the test, asking for a date took 9 to 16 clicks or taps and up to 3.5 minutes on a phone. The form also mixes "je" and "u".
+
+In `Contact` in `src/pages.tsx`:
+
+1. **Coming from a workshop** (`from` is set): don't show both the `Workshop` input and the `Waar kunnen we je mee helpen?` select. Show one line instead: `Je vraagt: {from.title}` with a small `wijzig` link that brings back the select. Send the workshop title along as now.
+2. **Remove the field** `Wanneer zou u het willen doen?`. The message field covers it: give `Bericht` the placeholder `Bijvoorbeeld: met hoeveel mensen en wanneer ongeveer.` and make it `rows={3}`.
+3. **Keep** `Hoe heeft u ons gevonden?`, because that is exactly what the test showed matters (clients come through people). But:
+   - make it `Hoe heb je ons gevonden?` (niet verplicht),
+   - new options, based on the test answers: `iemand raadde het aan`, `via Ariën of iemand van InnerGames`, `via LinkedIn`, `via Google`, `op een evenement of demo`, `anders`.
+4. **Je, not u**, everywhere on the contact page.
+5. **Tighter spacing**: `space-y-3` instead of `space-y-4`, and inputs a bit lower (about 48px high instead of the current height), keeping a tap target of at least 44px and a visible focus ring. Labels stay above the fields.
+6. **The heading** `of stuur een aanvraag`: one step smaller than the H2 `contact` on the left, so the two columns don't compete.
+
+Result: Naam, Organisatie, E-mail, (Workshop line or the select), Bericht, Hoe heb je ons gevonden, the call-back line from part 4, verstuur. The whole form, with its heading, should fit in one screen at 1489x713, and on a phone it should take fewer taps than now.
+
+Keep `required` on Naam, E-mail and Bericht. Keep the thank-you screen as it is. If the `wanneer` value is used anywhere (the test tool, the e-mail), remove that use too and mention it in the commit message.
+
 ## Done when
 
 - [ ] `npm run build` passes after every part
 - [ ] Homepage at 1440x647, 1489x713 and 390x699: hero fits, "waarom InnerGames" is the first section after the logos
 - [ ] Every workshop card shows its theme, cards stay even
 - [ ] The Elemental Five page shows the next-step strip, the buttons work, `e5:cta` is logged
-- [ ] The contact form shows the call-back line
+- [ ] The contact form shows the call-back line, is shorter, and fits in one screen at 1489x713
 - [ ] Cards are reachable with Tab and Enter, no dead clicks on cards in the tracking
 - [ ] On iPhone SE in WebKit: you can always get back from the questions to the task
 - [ ] Screenshots before and after of the homepage, a workshop card, the game page and the test on a phone in `docs/screens/round-7/`
@@ -137,5 +156,6 @@ Commit messages, one per part:
 5. `real links on cards, four games, demo panel clickable`
 6. `test: back to the task from the questions, iPhone fix`
 7. `train-de-trainer: say what you learn`
+8. `contact: shorter form, je instead of u`
 
 Add this file in the first commit.

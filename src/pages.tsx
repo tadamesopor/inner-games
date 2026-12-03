@@ -790,8 +790,10 @@ export function Contact() {
   // coming from "vraag deze workshop aan": that workshop is already filled in
   const from = WORKSHOPS.find((x) => x.slug === sel)
   const [sent, setSent] = useState(false)
-  // a clear focus: 2px orange around the field (instead of the general ink outline)
-  const input = 'w-full rounded-box bg-ig-cream px-4 py-2.5 text-body focus-visible:outline-2! focus-visible:outline-offset-0! focus-visible:outline-ig-orange!'
+  // coming from a workshop: one line 'je vraagt: ...' instead of the workshop field and the select. wijzig brings the select back
+  const [ask, setAsk] = useState(!from)
+  // a clear focus: 2px orange around the field (instead of the general ink outline). every field 44px, the tap target
+  const input = 'mt-1 min-h-11 w-full rounded-box bg-ig-cream px-4 py-2 text-body focus-visible:outline-2! focus-visible:outline-offset-0! focus-visible:outline-ig-orange!'
   const waves = useMotion<SVGSVGElement>(initHeroWaves)
   return (
     <>
@@ -835,45 +837,55 @@ export function Contact() {
             </div>
           ) : (
             <div className="self-start">
-            <H2 className="mb-6">of stuur een aanvraag</H2>
+            {/* round 7: a step smaller than the page title, so the two columns don't compete */}
+            <h2 className="mb-2 text-[clamp(26px,min(3cqi,4.2vh),36px)] font-bold leading-tight tracking-tight">of stuur een aanvraag</h2>
+            {/* round 7: shorter, it was taller than a screen (asking for a date took up to 3,5 minutes on a phone).
+                no "wanneer" field any more, the message covers it. je everywhere, not u */}
             <form name="aanvraag" onSubmit={(e) => { e.preventDefault(); setSent(true) }} className="ig-card ig-card--still ig-card--text text-ig-ink">
-              <div className="ig-card__body space-y-4">
+              <div className="ig-card__body space-y-3 @3xl:p-5!">
               {/* naam and organisatie side by side, so the whole form fits on one desktop screen */}
-              <div className="grid gap-4 @xl:grid-cols-2">
-                <label className="block text-body font-semibold">Naam<input required className={`${input} mt-1`} /></label>
-                <label className="block text-body font-semibold">Organisatie<input className={`${input} mt-1`} /></label>
+              <div className="grid gap-3 @xl:grid-cols-2">
+                <label className="block text-body font-semibold">Naam<input required name="naam" autoComplete="name" className={input} /></label>
+                <label className="block text-body font-semibold">Organisatie<input name="organisatie" autoComplete="organization" className={input} /></label>
               </div>
-              <label className="block text-body font-semibold">E-mail<input required type="email" className={`${input} mt-1`} /></label>
-              {from && (
-                <label className="block text-body font-semibold">Workshop<input name="workshop" defaultValue={from.title} className={`${input} mt-1`} /></label>
+              <label className="block text-body font-semibold">E-mail<input required type="email" name="email" autoComplete="email" className={input} /></label>
+              {ask ? (
+                <label className="block text-body font-semibold">Waar kunnen we je mee helpen?
+                  <select name="vraag" className={input} defaultValue={from ? 'een workshop voor mijn team' : undefined}>
+                    <option>een workshop voor mijn team</option>
+                    <option>een les of spel voor mijn klas</option>
+                    <option>train-de-trainer</option>
+                    <option>iets anders</option>
+                  </select>
+                </label>
+              ) : (
+                <p className="flex min-h-11 flex-wrap items-center gap-x-3 rounded-box bg-ig-cream px-4 text-body">
+                  <span>Je vraagt: <span className="font-semibold">{from!.title}</span></span>
+                  <input type="hidden" name="workshop" value={from!.title} />
+                  <button type="button" onClick={() => setAsk(true)} className="ml-auto inline-flex min-h-11 items-center underline underline-offset-2">wijzig</button>
+                </p>
               )}
-              <label className="block text-body font-semibold">Waar kunnen we je mee helpen?
-                <select className={`${input} mt-1`} defaultValue={from ? 'een workshop voor mijn team' : undefined}>
-                  <option>een workshop voor mijn team</option>
-                  <option>een les of spel voor mijn klas</option>
-                  <option>train-de-trainer</option>
-                  <option>iets anders</option>
-                </select>
-              </label>
-              <label className="block text-body font-semibold">Bericht<textarea required rows={4} className={`${input} mt-1`} /></label>
-              <label className="block text-body font-semibold">Wanneer zou u het willen doen? <span className="font-normal text-ig-ink/70">(niet verplicht)</span>
-                <input name="wanneer" type="text" placeholder="bijvoorbeeld: begin maart, een dinsdag" className={`${input} mt-1`} />
-              </label>
-              {/* optional: after launch this shows where inquiries come from */}
-              <label className="block text-body font-semibold">Hoe heeft u ons gevonden? <span className="font-normal text-ig-ink/70">(niet verplicht)</span>
-                <select name="gevonden" className={`${input} mt-1`} defaultValue="">
+              <label className="block text-body font-semibold">Bericht<textarea required name="bericht" rows={3} placeholder="Bijvoorbeeld: met hoeveel mensen en wanneer ongeveer." className={input} /></label>
+              {/* optional: after launch this shows where inquiries come from. the options come from the test:
+                  most clients come through people */}
+              <label className="block text-body font-semibold">Hoe heb je ons gevonden? <span className="font-normal text-ig-ink/70">(niet verplicht)</span>
+                <select name="gevonden" className={input} defaultValue="">
                   <option value="">kies een antwoord</option>
-                  <option>via LinkedIn</option>
                   <option>iemand raadde het aan</option>
+                  <option>via Ariën of iemand van InnerGames</option>
+                  <option>via LinkedIn</option>
                   <option>via Google</option>
-                  <option>op een evenement</option>
+                  <option>op een evenement of demo</option>
                   <option>anders</option>
                 </select>
               </label>
-              {/* round 7: some testers wanted a call after the form. the same promise as on Ariën's card.
+              {/* round 7: some testers wanted a call after the form. the same promise as on Ariën's card. next to
+                  the button on a wide screen, above it on a phone.
                   TODO Ariën: check the response time */}
-              <p className="text-body">Ariën belt of mailt je binnen 2 werkdagen.</p>
-              <Btn split type="submit" variant="dark">verstuur</Btn>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-body">Ariën belt of mailt je binnen 2 werkdagen.</p>
+                <Btn split type="submit" variant="dark">verstuur</Btn>
+              </div>
               </div>
             </form>
             </div>
